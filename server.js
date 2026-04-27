@@ -4,7 +4,7 @@ import path from 'path';
 import cors from 'cors';
 
 const app = express();
-const PORT = 3002;
+const PORT = process.env.PORT || 3002;
 const DATA_DIR = process.cwd();
 const TASKS_FILE = path.join(DATA_DIR, 'tasks.json');
 const USERS_FILE = path.join(DATA_DIR, 'users.json');
