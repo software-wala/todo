@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Check, Trash2, Edit2, Calendar, Clock, Trophy, Sparkles, LogOut, User, Lock, ArrowRight } from 'lucide-react';
 
-const API_BASE_URL = 'http://localhost:3002/api';
+// If you have a live backend URL, put it here. Otherwise, it defaults to your local server.
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3002/api';
 
 function AuthView({ onLogin }) {
   const [isLogin, setIsLogin] = useState(true);
