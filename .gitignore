@@ -1,0 +1,6 @@
+node_modules
+dist
+.DS_Store
+# Data files (optional: uncomment if you want to push your local data)
+# tasks.json
+# users.json
