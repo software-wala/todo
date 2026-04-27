@@ -9,14 +9,21 @@ echo "========================================"
 # Set PATH for Node/NPM
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 
-# Check if node_modules exists, if not, install
-if [ ! -d "node_modules" ]; then
-    echo "📦 Initializing dependencies... please wait."
-    npm install
+# Install dependencies if needed
+if [ ! -d "client/node_modules" ]; then
+    echo "📦 Installing client dependencies..."
+    cd client && npm install && cd ..
+fi
+
+if [ ! -d "server/node_modules" ]; then
+    echo "📦 Installing server dependencies..."
+    cd server && npm install && cd ..
 fi
 
 echo "✅ Environment ready."
 echo "🌐 Launching Dashboard and Backend..."
 
 # Run frontend and backend concurrently
-npm run dev
+# Using & to run in background
+cd server && npm start & 
+cd client && npm run dev

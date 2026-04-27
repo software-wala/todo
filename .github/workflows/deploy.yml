@@ -16,11 +16,12 @@ jobs:
 
       - name: Install and Build 🔧
         run: |
+          cd client
           npm install
           npm run build
 
       - name: Deploy 🚀
         uses: JamesIves/github-pages-deploy-action@v4
         with:
-          folder: dist
+          folder: client/dist
           branch: gh-pages

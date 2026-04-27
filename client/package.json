@@ -1,18 +1,14 @@
 {
-  "name": "shishir-todo",
+  "name": "shishir-todo-client",
   "private": true,
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "concurrently \"vite --port 5174\" \"node server.js\"",
-    "server": "node server.js",
+    "dev": "vite --port 5174",
     "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
-    "concurrently": "^9.1.0",
-    "cors": "^2.8.5",
-    "express": "^4.21.1",
     "framer-motion": "^11.5.4",
     "lucide-react": "^0.441.0",
     "react": "^18.3.1",

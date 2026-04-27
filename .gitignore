@@ -1,6 +1,5 @@
 node_modules
-dist
+client/node_modules
+server/node_modules
+client/dist
 .DS_Store
-# Data files (optional: uncomment if you want to push your local data)
-# tasks.json
-# users.json
