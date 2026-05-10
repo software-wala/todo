@@ -9,5 +9,11 @@
 [[headers]]
   for = "/*"
   [headers.values]
-    X-Frame-Options = "DENY"
+    X-Frame-Options      = "DENY"
     X-Content-Type-Options = "nosniff"
+    Cache-Control        = "public, max-age=0, must-revalidate"
+
+[[redirects]]
+  from   = "/*"
+  to     = "/index.html"
+  status = 200

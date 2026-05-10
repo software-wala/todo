@@ -2,8 +2,49 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Check, Trash2, Edit2, Calendar, Clock, Trophy, Sparkles, LogOut, User, Lock, ArrowRight } from 'lucide-react';
 
-// If you have a live backend URL, put it here. Otherwise, it defaults to your local server.
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3002/api';
+// ─── localStorage "backend" ────────────────────────────────────────────────────
+// All data is stored in the browser's localStorage and persists until the
+// browser cache / site data is cleared. No server required.
+
+const LS_USERS = 'df_users';
+const LS_TASKS = 'df_tasks';
+
+const getUsers = () => JSON.parse(localStorage.getItem(LS_USERS) || '[]');
+const saveUsers = (users) => localStorage.setItem(LS_USERS, JSON.stringify(users));
+
+const getTasks = () => JSON.parse(localStorage.getItem(LS_TASKS) || '{}');
+const saveTasks = (data) => localStorage.setItem(LS_TASKS, JSON.stringify(data));
+
+const api = {
+  signup(username, password) {
+    const users = getUsers();
+    if (users.find(u => u.username === username)) {
+      return { error: 'Username already exists' };
+    }
+    const newUser = { id: Date.now().toString(), username, password };
+    saveUsers([...users, newUser]);
+    return { user: { id: newUser.id, username: newUser.username } };
+  },
+
+  login(username, password) {
+    const users = getUsers();
+    const user = users.find(u => u.username === username && u.password === password);
+    if (!user) return { error: 'Invalid credentials' };
+    return { user: { id: user.id, username: user.username } };
+  },
+
+  fetchTasks(userId) {
+    const data = getTasks();
+    return Array.isArray(data[userId]) ? data[userId] : [];
+  },
+
+  persistTasks(userId, tasks) {
+    const data = getTasks();
+    data[userId] = tasks;
+    saveTasks(data);
+  },
+};
+// ──────────────────────────────────────────────────────────────────────────────
 
 function AuthView({ onLogin }) {
   const [isLogin, setIsLogin] = useState(true);
@@ -11,24 +52,17 @@ function AuthView({ onLogin }) {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     setError('');
-    const endpoint = isLogin ? '/auth/login' : '/auth/signup';
-    try {
-      const res = await fetch(`${API_BASE_URL}${endpoint}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password }),
-      });
-      const data = await res.json();
-      if (data.error) {
-        setError(data.error);
-      } else {
-        onLogin(data.user);
-      }
-    } catch (err) {
-      setError('Connection failed');
+    const result = isLogin
+      ? api.login(username, password)
+      : api.signup(username, password);
+
+    if (result.error) {
+      setError(result.error);
+    } else {
+      onLogin(result.user);
     }
   };
 
@@ -114,41 +148,15 @@ export default function App() {
 
   useEffect(() => {
     if (user) {
-      fetchTasks();
+      // Load tasks from localStorage (instant, no network)
+      setTasks(api.fetchTasks(user.id));
+      setIsLoading(false);
     }
   }, [user]);
 
-  const fetchTasks = async () => {
-    if (!user) return;
-    setIsLoading(true);
-    try {
-      const res = await fetch(`${API_BASE_URL}/tasks`, {
-        headers: { 'x-user-id': user.id }
-      });
-      const data = await res.json();
-      setTasks(Array.isArray(data) ? data : []);
-    } catch (error) {
-      console.error('Fetch error:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const saveTasks = async (newTasks) => {
-    if (!user) return;
+  const persistAndSet = (newTasks) => {
     setTasks(newTasks);
-    try {
-      await fetch(`${API_BASE_URL}/tasks`, {
-        method: 'POST',
-        headers: { 
-          'Content-Type': 'application/json',
-          'x-user-id': user.id
-        },
-        body: JSON.stringify(newTasks),
-      });
-    } catch (error) {
-      console.error('Save error:', error);
-    }
+    if (user) api.persistTasks(user.id, newTasks);
   };
 
   const handleLogin = (userData) => {
@@ -170,7 +178,7 @@ export default function App() {
       const updatedTasks = tasks.map(t => 
         t.id === editingId ? { ...t, text: inputValue } : t
       );
-      saveTasks(updatedTasks);
+      persistAndSet(updatedTasks);
       setEditingId(null);
     } else {
       const newTask = {
@@ -179,7 +187,7 @@ export default function App() {
         completed: false,
         createdAt: new Date().toISOString()
       };
-      saveTasks([newTask, ...tasks]);
+      persistAndSet([newTask, ...tasks]);
     }
     setInputValue('');
   };
@@ -188,12 +196,12 @@ export default function App() {
     const updatedTasks = tasks.map(t => 
       t.id === id ? { ...t, completed: !t.completed } : t
     );
-    saveTasks(updatedTasks);
+    persistAndSet(updatedTasks);
   };
 
   const deleteTask = (id) => {
     const updatedTasks = tasks.filter(t => t.id !== id);
-    saveTasks(updatedTasks);
+    persistAndSet(updatedTasks);
   };
 
   const startEdit = (task) => {
@@ -358,4 +366,3 @@ export default function App() {
     </div>
   );
 }
-
